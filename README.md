@@ -39,9 +39,9 @@ pnpm install @namesmt/sencrypt
 
 ### Import and use:
 ```ts
+import { decrypt as aesGcmDecrypt, encrypt as aesGcmEncrypt } from '@namesmt/aes-gcm'
 // ESM
 import { SEncrypt, SEncryptEncrypterInterface, SEncryptStorageInterface } from '@namesmt/sencrypt'
-import { decrypt as aesGcmDecrypt, encrypt as aesGcmEncrypt } from '@namesmt/aes-gcm'
 
 /**
  * This is a simple in-memory storage implementation.

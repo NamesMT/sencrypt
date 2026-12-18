@@ -1,8 +1,8 @@
 export { SEncrypt } from './SEncrypt'
-export type { SEncryptStorageInterface, SEncryptEncrypterInterface } from './SEncrypt'
+export type { SEncryptEncrypterInterface, SEncryptStorageInterface } from './SEncrypt'
 
 // Re-exporting used types
 export type {
-  SHashStorageInterface,
   SHash,
+  SHashStorageInterface,
 } from '@namesmt/shash'

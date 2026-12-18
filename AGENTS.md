@@ -43,7 +43,7 @@ pnpm run dev             # alias of `pnpm run watch`
 - `src/utils.ts` — `validParams`, the shared empty/non-string argument check.
 - `test/index.test.ts` + `test/utils/{storage,encrypter}` — the suite and its in-repo fakes; imports
   use the `#src/*` alias with a `.js` suffix (`#src/index.js`).
-- `playground/` — a private pnpm workspace member (Vite) linked to the package via `workspace:^`.
+- `playground/` — private Vite workspace. Run `pnpm --filter playground dev` to inspect the live TypeScript exports without building dist.
 - `.github/workflows/` — `test.yml` (push/PR to `main`) and `release.yml` (manual, see below).
 
 ## Conventions
