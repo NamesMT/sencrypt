@@ -51,7 +51,7 @@ pnpm run dev             # alias of `pnpm run watch`
 - Conventional commits (`feat:`, `fix:`, `chore:`, …) — the changelog is derived from them.
 - ESLint (`@antfu/eslint-config`) owns lint and formatting; the `simple-git-hooks` pre-commit hook runs `lint-staged` (`eslint --fix`).
 - ESM only and ships only `dist` (`files`): `"type": "module"`, an `import`-only `exports` map,
-  `main`/`module`/`types` into `dist/`, and `prepublishOnly` builds — never add a CJS build or publish a stale `dist`.
+  `main`/`module`/`types` into `dist/`, and `prepack` builds — never add a CJS build or publish a stale `dist`.
 - Encryption is deliberately out of scope: callers pass their own `SEncryptEncrypterInterface`.
   AES-GCM is a dev dependency used by the tests and the README demo, not a runtime dependency.
 - Argument order is fixed everywhere: `(salt, partition, id, …)`; `salt` is an app-wide secret, `partition` a group, `id` the per-secret lookup key.
