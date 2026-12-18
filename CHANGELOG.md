@@ -1,6 +1,41 @@
 # Changelog
 
 
+## v0.1.9
+
+[compare changes](https://github.com/NamesMT/sencrypt/compare/v0.1.8...v0.1.9)
+
+### 🩹 Fixes
+
+- **release:** Validate canonical versions and order prereleases with semver ([fa95338](https://github.com/NamesMT/sencrypt/commit/fa95338))
+- **release:** Validate notes before pushing the commit and tag atomically ([c3bed03](https://github.com/NamesMT/sencrypt/commit/c3bed03))
+- Build distribution files for clean npm and pnpm packs ([17e18db](https://github.com/NamesMT/sencrypt/commit/17e18db))
+- Mark GitHub prereleases and publish them to npm next ([a578b9f](https://github.com/NamesMT/sencrypt/commit/a578b9f))
+
+### 📖 Documentation
+
+- Add the working-method, conciseness and user-docs rules ([54a3d58](https://github.com/NamesMT/sencrypt/commit/54a3d58))
+- Drop the invented README conventions from AGENTS.md ([95d3077](https://github.com/NamesMT/sencrypt/commit/95d3077))
+- Add the three-tier docs convention ([431781b](https://github.com/NamesMT/sencrypt/commit/431781b))
+- **agent:** Canonical section names and order, and the method inline ([bdb0a58](https://github.com/NamesMT/sencrypt/commit/bdb0a58))
+- **agents:** Bound code-comment length, not just its topic ([14c48ea](https://github.com/NamesMT/sencrypt/commit/14c48ea))
+- Re-baseline agent docs onto canonical blocks ([53a0fc4](https://github.com/NamesMT/sencrypt/commit/53a0fc4))
+
+### 🏡 Chore
+
+- **devcontainer:** Migrate pnpm store mount to XDG ~/.local/share/pnpm ([60f8615](https://github.com/NamesMT/sencrypt/commit/60f8615))
+- Upgrade TypeScript, Vitest and Vite and load source exports in the playground ([7d86f3b](https://github.com/NamesMT/sencrypt/commit/7d86f3b))
+
+### ✅ Tests
+
+- **release:** Distinguish invalid versions from non-increasing updates ([55f32a6](https://github.com/NamesMT/sencrypt/commit/55f32a6))
+
+### ❤️ Contributors
+
+- Trung Dang ([@NamesMT](https://github.com/NamesMT))
+- Codex
+- NamesMT ([@NamesMT](https://github.com/NamesMT))
+
 ## v0.1.8
 
 [compare changes](https://github.com/NamesMT/sencrypt/compare/v0.1.7...v0.1.8)
