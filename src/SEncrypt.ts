@@ -16,6 +16,18 @@ export interface SEncryptStorageInterface extends SHashStorageInterface {
    * Set (store) ciphertext into the given partition and id.
    */
   setCiphertext: (partition: string, id: string, ciphertext: string) => Promise<void>
+
+  /**
+   * Set to `true` if both `setSaltIfAbsent` and `deleteCiphertextIfEqual` are implemented, otherwise they are never called.  
+   * Needed when several processes share the storage.
+   */
+  atomic?: boolean
+
+  /**
+   * Atomically delete the stored ciphertext only if it still equals `ciphertext`.
+   * Return `true` if this call deleted it, `false` if it was already gone or different.
+   */
+  deleteCiphertextIfEqual?: (partition: string, id: string, ciphertext: string) => Promise<boolean>
 }
 
 export interface SEncryptEncrypterInterface {
@@ -29,6 +41,9 @@ export interface SEncryptEncrypterInterface {
    */
   decrypt: (ciphertext: string, password: string) => Promise<string>
 }
+
+/** For each running `decryptStoredFlash`, the ciphertexts that other calls returned since it started. */
+const flashes = new WeakMap<object, Map<string, Set<Set<string>>>>()
 
 /**
  * Main entry of the module, create your SEncrypt helpers with this class.
@@ -101,12 +116,67 @@ export class SEncrypt {
    * Decrypts a ciphertext that was secured with a hash key created from the given salt, partition and id, back into plaintext.  
    * 
    * After successful decryption, the ciphertext is deleted from the storage.
+   * 
+   * Throws when another call already returned it. Across processes this needs an `atomic` storage.
    */
   decryptStoredFlash = async (salt: string, partition: string, id: string): Promise<string> => {
-    const plaintext = await this.decryptStored(salt, partition, id)
+    let calls = flashes.get(this.storage)
+    if (!calls)
+      flashes.set(this.storage, calls = new Map())
 
-    await this.storage.setCiphertext(partition, id, '')
+    const key = JSON.stringify([partition, String(id)])
+    let running = calls.get(key)
+    if (!running)
+      calls.set(key, running = new Set())
 
-    return plaintext
+    const returnedByOthers = new Set<string>()
+    running.add(returnedByOthers)
+
+    try {
+      const ciphertext = await this.storage.getCiphertext(partition, id)
+      if (!ciphertext)
+        throw new Error(`Ciphertext not found for partition ${partition} and id ${id}`)
+
+      const plaintext = await this.decrypt(salt, partition, id, ciphertext)
+
+      if (!await this.clearStored(partition, id, ciphertext, returnedByOthers))
+        throw new Error(`Ciphertext not found for partition ${partition} and id ${id}: it was already read or replaced`)
+
+      for (const other of running)
+        other.add(ciphertext)
+
+      return plaintext
+    }
+    finally {
+      running.delete(returnedByOthers)
+      if (running.size === 0 && calls.get(key) === running)
+        calls.delete(key)
+    }
+  }
+
+  /**
+   * Returns whether the caller may return the secret.
+   */
+  private clearStored = async (partition: string, id: string, ciphertext: string, returnedByOthers: Set<string>): Promise<boolean> => {
+    if (this.storage.atomic === true && typeof this.storage.deleteCiphertextIfEqual === 'function') {
+      const deleted: unknown = await this.storage.deleteCiphertextIfEqual(partition, id, ciphertext)
+      if (typeof deleted === 'boolean')
+        return deleted
+      // It may have deleted the secret anyway, so throwing here could lose it.
+    }
+
+    if (returnedByOthers.has(ciphertext))
+      return false
+
+    // An empty or failed read proves nothing: some storages delete on read. Only a newer value must stay.
+    let current: string | undefined
+    try {
+      current = await this.storage.getCiphertext(partition, id)
+    }
+    catch {}
+    if (!current || current === ciphertext)
+      await this.storage.setCiphertext(partition, id, '')
+
+    return !returnedByOthers.has(ciphertext)
   }
 }
