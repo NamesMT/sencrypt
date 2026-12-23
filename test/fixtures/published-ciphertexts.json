@@ -1,0 +1,218 @@
+[
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.5",
+    "aesGcm": "1.1.2",
+    "appSalt": "app-secret",
+    "partition": "tokens",
+    "id": "alice",
+    "plaintext": "once",
+    "storedSalt": "1798047419407.9102",
+    "ciphertext": "pSfNtZ6f+iivkWDC|nATh3C+S6/kQ1oPoudH8Gpn1v8w="
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.5",
+    "aesGcm": "1.1.2",
+    "appSalt": "app-secret",
+    "partition": "tokens",
+    "id": "alice",
+    "plaintext": "ünïcode 🔐\nline two",
+    "storedSalt": "1798047419425.643",
+    "ciphertext": "aPNdptXH9MO9Iyr6|TXTU6i6kyP/8QtqZbYOs5bmLyd/HjJAUd9eO1vawRcLex2XidCLg"
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.5",
+    "aesGcm": "1.1.2",
+    "appSalt": "bí-mật🔑",
+    "partition": "người dùng",
+    "id": "x#y|z",
+    "plaintext": "once",
+    "storedSalt": "1798047419428.2097",
+    "ciphertext": "xkLqWB4kFsKzFWrS|Bx4zFdBUUzwgjb7r0hl7bv9Ll80="
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.5",
+    "aesGcm": "1.1.2",
+    "appSalt": "bí-mật🔑",
+    "partition": "người dùng",
+    "id": "x#y|z",
+    "plaintext": "ünïcode 🔐\nline two",
+    "storedSalt": "1798047419430.2004",
+    "ciphertext": "q51aFnYkC5QuMlJs|wUJCVNrt2zQybinsjwNOu22ADkD3yMZxrHX7u1RbG9h5NEMHRDtX"
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.5",
+    "aesGcm": "1.1.2",
+    "appSalt": "saltedundefined",
+    "partition": "tokens",
+    "id": "env-was-missing",
+    "plaintext": "once",
+    "storedSalt": "1798047419432.1536",
+    "ciphertext": "X26HgGtOKQapyaGv|ht9WjQABDyNQrngk+U3Hj4xsOao="
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.5",
+    "aesGcm": "1.1.2",
+    "appSalt": "saltedundefined",
+    "partition": "tokens",
+    "id": "env-was-missing",
+    "plaintext": "ünïcode 🔐\nline two",
+    "storedSalt": "1798047419436.4321",
+    "ciphertext": "I0Z5GbWyaUaIay/6|WT6b6073EQpWR5H16VbUeJJs9Kgq1r+oB/HIlUEfEEN9BNGevCA2"
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.5",
+    "aesGcm": "1.1.2",
+    "appSalt": "",
+    "partition": "tokens",
+    "id": "empty-app-salt",
+    "plaintext": "once",
+    "storedSalt": "1798047419439.275",
+    "ciphertext": "5k+4uDr9cpaBkvqC|Pvj7sJPpa8xWs8y1aw3Pc1Kd514="
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.5",
+    "aesGcm": "1.1.2",
+    "appSalt": "",
+    "partition": "tokens",
+    "id": "empty-app-salt",
+    "plaintext": "ünïcode 🔐\nline two",
+    "storedSalt": "1798047419440.9978",
+    "ciphertext": "fSXz/feWDxoB9PSc|gVepyYJcFOitzXXVWhSan9X+9CzgSQdX4sr3qa5+W8hC+hyv9sN5"
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.5",
+    "aesGcm": "1.1.2",
+    "partition": "tokens",
+    "id": "undefined-app-salt",
+    "plaintext": "once",
+    "storedSalt": "1798047419442.8945",
+    "ciphertext": "nFmZXjCAgnX13ByT|JNI9vitxTBnwt9KO8YUxq0ljNYo="
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.5",
+    "aesGcm": "1.1.2",
+    "partition": "tokens",
+    "id": "undefined-app-salt",
+    "plaintext": "ünïcode 🔐\nline two",
+    "storedSalt": "1798047419444.5986",
+    "ciphertext": "lvrhbCS/Z4bZNcL6|Tkltetlsz7DhzNYavbswcQ2vZOpSCNQX9p3JYwtbQqQEBKgAky/J"
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.9",
+    "aesGcm": "1.1.2",
+    "appSalt": "app-secret",
+    "partition": "tokens",
+    "id": "alice",
+    "plaintext": "once",
+    "storedSalt": "1d2bb58c-dc6a-48a7-a162-376ff12f0aa3",
+    "ciphertext": "2ma6/dIZvsdDRfW7|DJVS6uy5q5W/98pOUm2Ddtqc3xw="
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.9",
+    "aesGcm": "1.1.2",
+    "appSalt": "app-secret",
+    "partition": "tokens",
+    "id": "alice",
+    "plaintext": "ünïcode 🔐\nline two",
+    "storedSalt": "83d53327-5073-4b22-9c1b-9abc867770f3",
+    "ciphertext": "sHMbNx0umPm4vBDA|HFmQ7FD1nms7weefIBtDf91SqjdBEVV9KN/hhLeT6C4B/b34VwpX"
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.9",
+    "aesGcm": "1.1.2",
+    "appSalt": "bí-mật🔑",
+    "partition": "người dùng",
+    "id": "x#y|z",
+    "plaintext": "once",
+    "storedSalt": "1c0b403c-1778-4a13-928b-f6ec5ca823b2",
+    "ciphertext": "1LntI2chdp2e1AIU|9NRBsmdWXBySBdiJa/fRiN4sLc4="
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.9",
+    "aesGcm": "1.1.2",
+    "appSalt": "bí-mật🔑",
+    "partition": "người dùng",
+    "id": "x#y|z",
+    "plaintext": "ünïcode 🔐\nline two",
+    "storedSalt": "e4aa72a2-6814-4041-8c2d-c04a498fa6ae",
+    "ciphertext": "cWSR2fWdQWP4ijil|j8613VWrhBjPt+mkgMcID6YXnoWZtjLHmSZyLeWwD58rClkah4R2"
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.9",
+    "aesGcm": "1.1.2",
+    "appSalt": "saltedundefined",
+    "partition": "tokens",
+    "id": "env-was-missing",
+    "plaintext": "once",
+    "storedSalt": "32e61779-fb61-4211-95f6-7082510d55a5",
+    "ciphertext": "xyAguh+1PAmDUrDY|zYjAjlFQYG58xPGDrBMBwp3muNw="
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.9",
+    "aesGcm": "1.1.2",
+    "appSalt": "saltedundefined",
+    "partition": "tokens",
+    "id": "env-was-missing",
+    "plaintext": "ünïcode 🔐\nline two",
+    "storedSalt": "efdb6b7f-11e1-4505-805e-734871d1a770",
+    "ciphertext": "G8czpSTSeRWiKsRs|gCWZeMaYA0iLSfugdtmx4218TpTjBnJuAcv2Fcxb/nTqf4q0J4n9"
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.9",
+    "aesGcm": "1.1.2",
+    "appSalt": "",
+    "partition": "tokens",
+    "id": "empty-app-salt",
+    "plaintext": "once",
+    "storedSalt": "c10a02d6-c6a3-4de0-bbc8-312d3e6123fd",
+    "ciphertext": "3Cw8PaU5tX7wnfbB|6TeGg2YZPUz9M6TXfm4E1CrTRqo="
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.9",
+    "aesGcm": "1.1.2",
+    "appSalt": "",
+    "partition": "tokens",
+    "id": "empty-app-salt",
+    "plaintext": "ünïcode 🔐\nline two",
+    "storedSalt": "e501051d-381f-4f1f-94c7-5da37016a168",
+    "ciphertext": "6mYmvOjfIprW+D1b|8yqGOmHFkP+41nHb4LeZrc7I9ZpGoazCNWfWvkHxjSd+N4QZQFKH"
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.9",
+    "aesGcm": "1.1.2",
+    "partition": "tokens",
+    "id": "undefined-app-salt",
+    "plaintext": "once",
+    "storedSalt": "ad53e9f2-d2f7-4b4b-8986-7c0d3d14a20d",
+    "ciphertext": "ak7g1Ke0Fz8lIvyc|eHwan0gmQ7sgpCN9pA20LLqtn8I="
+  },
+  {
+    "sencrypt": "0.1.9",
+    "shash": "0.3.9",
+    "aesGcm": "1.1.2",
+    "partition": "tokens",
+    "id": "undefined-app-salt",
+    "plaintext": "ünïcode 🔐\nline two",
+    "storedSalt": "50b6b03b-f0e8-4611-9981-ddc37204dca9",
+    "ciphertext": "r7Um56CqFjpHKDrn|pAtBuodkLBZA8NO0cBZWgHMtly10hT11vPjEvXbWgUrRRq2mCpd5"
+  }
+]
