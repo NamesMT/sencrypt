@@ -41,7 +41,9 @@ pnpm run dev             # alias of `pnpm run watch`
 - `src/index.ts` — the entry; re-exports `SEncrypt`, its two interfaces and the `SHash` types.
 - `src/SEncrypt.ts` — the `SEncrypt` class and `SEncryptStorageInterface` / `SEncryptEncrypterInterface`.
 - `src/utils.ts` — `validParams`, the shared empty/non-string argument check.
-- `test/index.test.ts` + `test/utils/{storage,encrypter}` — the suite and its in-repo fakes; imports
+- `test/compat.test.ts` decrypts ciphertexts made by published versions (`test/fixtures/`). Never regenerate or
+  edit the fixtures: a failure means users' stored data would become unreadable.
+- `test/index.test.ts` and `test/safety.test.ts` + `test/utils/{storage,encrypter}` — the suite and its in-repo fakes; imports
   use the `#src/*` alias with a `.js` suffix (`#src/index.js`).
 - `playground/` — private Vite workspace. Run `pnpm --filter playground dev` to inspect the live TypeScript exports without building dist.
 - `.github/workflows/` — `test.yml` (push/PR to `main`) and `release.yml` (manual, see below).
@@ -111,4 +113,7 @@ same commit.
 - changelogen's `--clean` (release workflow) fails when `git status --porcelain` is dirty; ignored files such as `dist/` do not count.
 - pnpm workspace (`pnpm-workspace.yaml` lists `playground`) — install from the root.
 - Each method validates only what it consumes: `salt` is never checked, `partition`/`id` only via `SHash`, and `encrypt`/`decrypt` additionally reject empty plaintext/ciphertext — passing `''` is what throws.
-- `decryptStoredFlash` clears the stored ciphertext by writing `''`, not by deleting the row; `decryptStored` on that id then throws `Ciphertext not found`.
+- `salt` stays unchecked on purpose: throwing would make data already stored with an empty or missing one unreadable.
+- Decrypting must use `getExistHash`, never `getHash`: creating a salt there can replace a good one.
+- The shash peer range must stay bounded: a shash that derives keys differently makes stored data unreadable.
+- `decryptStoredFlash` uses `deleteCiphertextIfEqual` only when the storage sets `atomic = true` (RPC proxies answer to every method name); otherwise it clears the ciphertext by writing `''`, not by deleting the row; `decryptStored` on that id then throws `Ciphertext not found`.
