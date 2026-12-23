@@ -69,9 +69,13 @@ export class SEncrypt {
 
   /**
    * Decrypts a ciphertext that was secured with a hash key created from the given salt, partition and id, back into plaintext.
+   * 
+   * Throws when there is no stored salt; decrypting never creates one.
    */
   decrypt = async (salt: string, partition: string, id: string, ciphertext: string): Promise<string> => {
-    const cKey = await this.shash.getHash(salt, partition, id)
+    const cKey = await this.shash.getExistHash(salt, partition, id)
+    if (cKey === undefined)
+      throw new Error(`Salt not found for partition ${partition} and id ${id}. If this storage never returned salts, see https://github.com/NamesMT/shash#recover-data-made-without-a-stored-salt`)
 
     validParams(ciphertext)
 
