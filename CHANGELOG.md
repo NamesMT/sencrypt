@@ -1,6 +1,34 @@
 # Changelog
 
 
+## v0.1.10
+
+[compare changes](https://github.com/NamesMT/sencrypt/compare/v0.1.9...v0.1.10)
+
+### 🩹 Fixes
+
+- Never create a salt when decrypting and report a missing one ([a8e76ec](https://github.com/NamesMT/sencrypt/commit/a8e76ec))
+- Return a flash secret once and keep a newer value ([637453f](https://github.com/NamesMT/sencrypt/commit/637453f))
+- Only accept shash versions that keep the same key derivation ([549e6c7](https://github.com/NamesMT/sencrypt/commit/549e6c7))
+
+### 📖 Documentation
+
+- Explain app salt checks, backups and storage shared by several processes ([3ffbf39](https://github.com/NamesMT/sencrypt/commit/3ffbf39))
+
+### ✅ Tests
+
+- Pin ciphertexts made by published versions ([181f685](https://github.com/NamesMT/sencrypt/commit/181f685))
+
+### 🤖 CI
+
+- Check npm provenance metadata and support guarded publish-only retries ([72bba27](https://github.com/NamesMT/sencrypt/commit/72bba27))
+- Update Node actions and limit checkout credentials to read-only fetches ([8213f45](https://github.com/NamesMT/sencrypt/commit/8213f45))
+
+### ❤️ Contributors
+
+- NamesMT ([@NamesMT](https://github.com/NamesMT))
+- Trung Dang ([@NamesMT](https://github.com/NamesMT))
+
 ## v0.1.9
 
 [compare changes](https://github.com/NamesMT/sencrypt/compare/v0.1.8...v0.1.9)
