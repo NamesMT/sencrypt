@@ -62,7 +62,7 @@
     "prepack": "pnpm run build 1>&2"
   },
   "peerDependencies": {
-    "@namesmt/shash": ">=0.3.5"
+    "@namesmt/shash": "^0.3.5"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^5.4.1",
