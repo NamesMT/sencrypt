@@ -1,6 +1,30 @@
 # Changelog
 
 
+## v0.1.11
+
+[compare changes](https://github.com/NamesMT/sencrypt/compare/v0.1.10...v0.1.11)
+
+### 🩹 Fixes
+
+- **deps:** Update pnpm to 12.30.1 ([2bb7e38](https://github.com/NamesMT/sencrypt/commit/2bb7e38))
+- Wait a day before installing new dependency versions ([6e613cf](https://github.com/NamesMT/sencrypt/commit/6e613cf))
+- Require the shash version that prevents lost salts ([3befed6](https://github.com/NamesMT/sencrypt/commit/3befed6))
+
+### 📖 Documentation
+
+- Add an atomic DynamoDB storage ([4c09d24](https://github.com/NamesMT/sencrypt/commit/4c09d24))
+- Cover DynamoDB rollouts, retries and expiry ([e13a507](https://github.com/NamesMT/sencrypt/commit/e13a507))
+
+### 🤖 CI
+
+- Run release tools from the lockfile and pin actions ([5bf6c61](https://github.com/NamesMT/sencrypt/commit/5bf6c61))
+- Pin the actions of the other workflows ([80e1cc4](https://github.com/NamesMT/sencrypt/commit/80e1cc4))
+
+### ❤️ Contributors
+
+- NamesMT ([@NamesMT](https://github.com/NamesMT))
+
 ## v0.1.10
 
 [compare changes](https://github.com/NamesMT/sencrypt/compare/v0.1.9...v0.1.10)
