@@ -136,7 +136,7 @@ If more than one process uses the storage, as on AWS Lambda, implement both meth
 | `setSaltIfAbsent(partition, id, value)` | Stores the salt only if there is none, then returns the stored one. Needs `@namesmt/shash` 0.3.10 or later. [Examples](https://github.com/NamesMT/shash#storage) | Two processes that encrypt for a new id at the same time can leave a ciphertext **permanently unreadable** |
 | `deleteCiphertextIfEqual(partition, id, ciphertext)` | Deletes the ciphertext only if it is unchanged, for example `UPDATE … SET ciphertext = NULL WHERE … AND ciphertext = ?`. Do not delete the row if it also holds the salt. Must return `true` if this call deleted it, otherwise `false` | `decryptStoredFlash` can return a one-time secret in two processes, or erase a newer value written at the same moment |
 
-`decryptStoredFlash` throws `Ciphertext not found` when the secret was already read. If the secret is replaced while it is being read, the replacement is kept. The call then returns the old value, or throws if the storage is atomic, because another process may have read it. If the process stops right after the delete, the secret is gone.
+`decryptStoredFlash` throws `Ciphertext not found` when the secret was already read. If the secret is replaced while it is being read, the replacement is kept. The call then returns the old value, or throws if the storage is atomic, because another process may have read it. If the process stops right after the delete, or the database's answer to it is lost, the secret is gone.
 
 <details>
 <summary>DynamoDB storage</summary>
@@ -202,9 +202,10 @@ export class DynamoStorage implements SEncryptStorageInterface {
 }
 ```
 
-- To adopt it on an existing table, keep your key format and attribute names. A salt stored as an empty string or `NULL` counts as present here, so remove such attributes first.
-- Update every writer. An instance without `atomic` can still replace a salt.
-- Global tables: write to one region, unless the table uses multi-Region strong consistency. By default, regions can each store a different salt.
+- **Existing table:** the salt and ciphertext of a secret must be in the same item. Keep your key format and attribute names, with `ExpressionAttributeNames` if a name is a reserved word. Remove salts stored as an empty string or `NULL` first: they count as present, and encrypting throws.
+- **Rollout:** pause writes and one-time reads until every instance runs the atomic version. An old one can still replace a salt, return a one-time secret again, or erase it.
+- **TTL** deletes the whole item. That is fine for one-time secrets, but set a new expiry when you store a new secret under the same id.
+- **Global tables:** read and write in one region, unless the table uses multi-Region strong consistency.
 
 </details>
 
