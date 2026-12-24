@@ -190,8 +190,8 @@ importers:
   .:
     dependencies:
       '@namesmt/shash':
-        specifier: ^0.3.5
-        version: 0.3.8
+        specifier: ^0.3.10
+        version: 0.3.10
     devDependencies:
       '@antfu/eslint-config':
         specifier: ^5.4.1
@@ -611,8 +611,8 @@ packages:
     resolution: {integrity: sha512-0vXnqaZi6IoVUJycCPVoi1T/26rLhYgUUoJ54/VCfjO5dpZz2MAAm05ZMDQxIwRX3LPTrgDGHRL4ZmHUl5E+VA==}
     engines: {node: '>=22.0.0'}
 
-  '@namesmt/shash@0.3.8':
-    resolution: {integrity: sha512-yilVPSVfVGPvY5RbsCLEGIcuar1OFZRwaS/4QHj7Xg92Bm4nfvJmPZj6tjBuFknM0+AGJT3tQ+V2QycGktbZSA==}
+  '@namesmt/shash@0.3.10':
+    resolution: {integrity: sha512-yiSYswzL18viJ+vmcmvWObkxv4AaqKmLShuasdiGbT+jbMQfpmfQcwDknGNKfr7T50YMEIXtbtAVMDBN+0EeAw==}
     engines: {node: '>=22.0.0'}
 
   '@namesmt/utils@0.5.21':
@@ -2982,7 +2982,7 @@ snapshots:
     dependencies:
       uint8array-extras: 1.6.0
 
-  '@namesmt/shash@0.3.8': {}
+  '@namesmt/shash@0.3.10': {}
 
   '@namesmt/utils@0.5.21':
     dependencies:

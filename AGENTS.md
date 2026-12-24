@@ -2,7 +2,7 @@
 
 `sencrypt` publishes as `@namesmt/sencrypt` (SEncrypt — Stateful-salt Encryption): helpers for
 building an encrypted secret system. It wraps [`@namesmt/shash`](https://github.com/NamesMT/shash)
-(a peer dependency, `>=0.3.5`) to derive a per-secret key and leaves the cipher itself to the
+(a peer dependency, `^0.3.10`) to derive a per-secret key and leaves the cipher itself to the
 caller. Node >= 22, ESM only, pnpm 12 workspace, [tsdown](https://github.com/rolldown/tsdown) build,
 [Vitest](https://vitest.dev) tests.
 
