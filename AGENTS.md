@@ -40,9 +40,11 @@ pnpm run dev             # alias of `pnpm run watch`
 
 - `src/index.ts` — the entry; re-exports `SEncrypt`, its two interfaces and the `SHash` types.
 - `src/SEncrypt.ts` — the `SEncrypt` class and `SEncryptStorageInterface` / `SEncryptEncrypterInterface`.
+- `src/v2.ts` — the opt-in v2 format, its options and checks; `src/base64.ts` — its strict base64.
 - `src/utils.ts` — `validParams`, the shared empty/non-string argument check.
 - `test/compat.test.ts` decrypts ciphertexts made by published versions (`test/fixtures/`). Never regenerate or
   edit the fixtures: a failure means users' stored data would become unreadable.
+- `test/v2.test.ts` — the v2 format, against `test/fixtures/v2-vectors.json` (never regenerate).
 - `test/index.test.ts` and `test/safety.test.ts` + `test/utils/{storage,encrypter}` — the suite and its in-repo fakes; imports
   use the `#src/*` alias with a `.js` suffix (`#src/index.js`).
 - `playground/` — private Vite workspace. Run `pnpm --filter playground dev` to inspect the live TypeScript exports without building dist.
@@ -54,8 +56,9 @@ pnpm run dev             # alias of `pnpm run watch`
 - ESLint (`@antfu/eslint-config`) owns lint and formatting; the `simple-git-hooks` pre-commit hook runs `lint-staged` (`eslint --fix`).
 - ESM only and ships only `dist` (`files`): `"type": "module"`, an `import`-only `exports` map,
   `main`/`module`/`types` into `dist/`, and `prepack` builds — never add a CJS build or publish a stale `dist`.
-- Encryption is deliberately out of scope: callers pass their own `SEncryptEncrypterInterface`.
+- Encryption is out of scope for the default (v1) format: callers pass their own `SEncryptEncrypterInterface`.
   AES-GCM is a dev dependency used by the tests and the README demo, not a runtime dependency.
+  Only the opt-in v2 format has a fixed cipher, from Web Crypto: a pluggable one cannot authenticate the record.
 - Argument order is fixed everywhere: `(salt, partition, id, …)`; `salt` is an app-wide secret, `partition` a group, `id` the per-secret lookup key.
 
 ## How to work here
@@ -114,6 +117,7 @@ same commit.
 - pnpm workspace (`pnpm-workspace.yaml` lists `playground`) — install from the root.
 - Each method validates only what it consumes: `salt` is never checked, `partition`/`id` only via `SHash`, and `encrypt`/`decrypt` additionally reject empty plaintext/ciphertext — passing `''` is what throws.
 - `salt` stays unchecked on purpose: throwing would make data already stored with an empty or missing one unreadable.
+- The v2 options must stay opt-in, and without them nothing may change: older releases cannot read v2 values.
 - Decrypting must use `getExistHash`, never `getHash`: creating a salt there can replace a good one.
 - The shash peer range must stay bounded: a shash that derives keys differently makes stored data unreadable.
 - `decryptStoredFlash` uses `deleteCiphertextIfEqual` only when the storage sets `atomic = true` (RPC proxies answer to every method name); otherwise it clears the ciphertext by writing `''`, not by deleting the row; `decryptStored` on that id then throws `Ciphertext not found`.

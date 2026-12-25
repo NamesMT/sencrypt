@@ -77,6 +77,14 @@ export class MemoryStorage implements SEncryptStorageInterface {
     delete this.cipherStore[this.key(partition, id)]
     return true
   }
+
+  // Optional, only for `rotate`, see "Records and key rotation (v2)" below.
+  async replaceCiphertextIfEqual(partition: string, id: string, ciphertext: string, replacement: string) {
+    if (this.cipherStore[this.key(partition, id)] !== ciphertext)
+      return false
+    this.cipherStore[this.key(partition, id)] = replacement
+    return true
+  }
 }
 
 export class AesGcmEncrypter implements SEncryptEncrypterInterface {
@@ -116,8 +124,8 @@ await decryptStored(appSalt, 'partition', 'id') // Throws because the ciphertext
 ### Before you store real data
 
 - **Back up salts and ciphertexts together.** A ciphertext cannot be decrypted without its stored salt. Decrypting never creates a salt; it throws `Salt not found` when the salt is missing. If your storage never returned salts, [the data can still be read](https://github.com/NamesMT/shash#recover-data-made-without-a-stored-salt).
-- **Keep the app salt, hasher, partition and storage key format unchanged.** Changing any of them makes existing data unreadable. There is no built-in key rotation.
-- **Do not share inputs with SHash.** For the same storage, app salt, partition, id and hasher, `SHash.getHash` returns the encryption password itself. Use separate partitions if you also hand out SHash tokens.
+- **Keep the app salt, hasher, partition and storage key format unchanged.** Changing any of them makes existing data unreadable. To be able to change the app secret, use [v2](#records-and-key-rotation-v2).
+- **Do not share inputs with SHash.** For the same storage, app salt, partition, id and hasher, `SHash.getHash` returns the encryption password itself, except for v2 values. Use separate partitions if you also hand out SHash tokens.
 
 ### App salt
 
@@ -199,6 +207,25 @@ export class DynamoStorage implements SEncryptStorageInterface {
       throw error
     }
   }
+
+  // Only for `rotate`.
+  async replaceCiphertextIfEqual(partition: string, id: string, ciphertext: string, replacement: string) {
+    try {
+      await this.client.send(new UpdateCommand({
+        TableName: this.table,
+        Key: { partition, id },
+        UpdateExpression: 'SET ciphertext = :replacement',
+        ConditionExpression: 'ciphertext = :ciphertext',
+        ExpressionAttributeValues: { ':ciphertext': ciphertext, ':replacement': replacement },
+      }))
+      return true
+    }
+    catch (error) {
+      if (error instanceof ConditionalCheckFailedException)
+        return false
+      throw error
+    }
+  }
 }
 ```
 
@@ -206,6 +233,68 @@ export class DynamoStorage implements SEncryptStorageInterface {
 - **Rollout:** pause writes and one-time reads until every instance runs the atomic version. An old one can still replace a salt, return a one-time secret again, or erase it.
 - **TTL** deletes the whole item. That is fine for one-time secrets, but set a new expiry when you store a new secret under the same id.
 - **Global tables:** read and write in one region, unless the table uses multi-Region strong consistency.
+
+</details>
+
+### Records and key rotation (v2)
+
+By default, someone who can write to your database can move a salt and its ciphertext to another record, where it still decrypts. The app secret also cannot be changed. The opt-in v2 format solves both:
+
+```ts
+const { encryptStore, decryptStored, rotate } = new SEncrypt(storage, sha256, new AesGcmEncrypter(), {
+  current: 'k2', // New values use this key.
+  keys: { k1: oldSecret, k2: newSecret }, // Each from at least 32 random bytes, as hex or base64.
+})
+
+await encryptStore(appSalt, 'partition', 'id', 'plaintext') // sencrypt:v2:k2:…
+await decryptStored(appSalt, 'partition', 'id') // Reads v1 values, and v2 values made with k1 or k2.
+await rotate(appSalt, 'partition', 'id') // Encrypts the stored value again with k2, if it is v1 or uses k1.
+```
+
+- A v2 value only opens under the partition, id and key name it was made with. It still needs its stored salt.
+- `appSalt`, the hasher and the encrypter are only used for v1 values. v2 always uses AES-256-GCM and HKDF-SHA-256 from Web Crypto.
+- The storage must be [`atomic`](#several-processes-or-servers). `rotate` also needs `replaceCiphertextIfEqual(partition, id, ciphertext, replacement)`: one atomic operation that returns `true` if it replaced the ciphertext, and `false` if that was gone or different.
+- **Set `readV1: false` once no v1 values are left.** Until then, old v1 values can still be moved between records, or put back in place of a v2 value.
+- Not prevented: putting back an older v2 value of the same record.
+
+<details>
+<summary>Migrate existing data</summary>
+
+1. Back up salts and ciphertexts together.
+2. Check that each record holds the value it should, for example against your application data. `rotate` binds a value to the record it is in now, even if someone moved it there earlier.
+3. Deploy the options with `write: 'v1'` to every process. They can now read v2, but still write v1.
+4. Change to `write: 'v2'`, the default. From here on, **do not go back to a version or configuration without these options**: it cannot read v2 values. To stop writing v2, use `write: 'v1'`.
+5. Call `rotate` for every stored record. It is safe while the app runs, and to repeat. It returns `false` if there was nothing to do, or no ciphertext. Keep the salts.
+6. For ciphertexts you keep elsewhere, call `decrypt`, then `encrypt`, and replace the old value only if it has not changed.
+7. When every value starts with `sencrypt:v2:`, set `readV1: false`.
+
+If you use your own encrypter: with the options set, a v1 value that starts with `sencrypt:v2:` is taken for v2 and cannot be read. Values from `@namesmt/aes-gcm` never do.
+
+</details>
+
+<details>
+<summary>Change the app secret</summary>
+
+1. Add the new secret to `keys` in every process, and keep `current` as it is.
+2. Set `current` to the new name in every process.
+3. Call `rotate` for every stored record, and convert ciphertexts kept elsewhere as above.
+4. When no value starts with `sencrypt:v2:<old name>:`, remove the old secret. Values and backups that still use it become unreadable.
+
+Never give an existing name another secret. If the old secret leaked, rotating does not protect copies of the data made before.
+
+</details>
+
+<details>
+<summary>Format</summary>
+
+`sencrypt:v2:<key name>:<iv>:<ciphertext and tag>`, with a random 12-byte iv, a 16-byte tag, and padded standard base64.
+
+| part | value |
+| --- | --- |
+| key | HKDF-SHA-256 of the secret, with the stored salt as salt and `fields('sencrypt:v2:key', partition, id)` as info, 32 bytes |
+| additional data | `fields('sencrypt:v2', key name, partition, id)` |
+
+`fields` joins its values, each as UTF-8 after its byte length (32-bit big-endian). Text that is not well-formed Unicode is refused.
 
 </details>
 

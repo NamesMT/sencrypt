@@ -3,8 +3,10 @@
  */
 
 import type { SHashStorageInterface } from '@namesmt/shash'
+import type { SEncryptV2Options } from './v2'
 import { SHash } from '@namesmt/shash'
 import { validParams } from './utils'
+import { isV2, V2 } from './v2'
 
 export interface SEncryptStorageInterface extends SHashStorageInterface {
   /**
@@ -28,6 +30,12 @@ export interface SEncryptStorageInterface extends SHashStorageInterface {
    * Return `true` if this call deleted it, `false` if it was already gone or different.
    */
   deleteCiphertextIfEqual?: (partition: string, id: string, ciphertext: string) => Promise<boolean>
+
+  /**
+   * Only needed for `rotate`. Atomically store `replacement` only if the stored ciphertext still equals `ciphertext`.
+   * Return `true` if this call replaced it, `false` if it was already gone or different.
+   */
+  replaceCiphertextIfEqual?: (partition: string, id: string, ciphertext: string, replacement: string) => Promise<boolean>
 }
 
 export interface SEncryptEncrypterInterface {
@@ -51,23 +59,35 @@ const flashes = new WeakMap<object, Map<string, Set<Set<string>>>>()
  * @param storage - The storage interface, implementing SEncryptStorageInterface.
  * @param hasher - The hashing algorithm, which should return a string.
  * @param encrypter - The encryption algorithm, which should return a string.
+ * @param v2 - Turns on the v2 format, which binds each value to its partition and id. It uses its own
+ * algorithms and secrets; the hasher, the encrypter and the `salt` arguments are then only used for v1 values.
  */
 export class SEncrypt {
   private shash: SHash
+  private v2?: V2
 
-  constructor(private storage: SEncryptStorageInterface, private hasher: (input: string) => string | Promise<string>, private encrypter: SEncryptEncrypterInterface) {
+  constructor(private storage: SEncryptStorageInterface, private hasher: (input: string) => string | Promise<string>, private encrypter: SEncryptEncrypterInterface, v2?: SEncryptV2Options) {
     this.shash = new SHash(this.storage, this.hasher)
+    if (v2 !== undefined)
+      this.v2 = new V2(this.storage, v2)
   }
 
   /**
    * Encrypts plaintext into ciphertext, secured with a hash key created from the given salt, partition and id.
    */
   encrypt = async (salt: string, partition: string, id: string, plaintext: string): Promise<string> => {
+    if (this.v2?.write === 'v2')
+      return await this.v2.encrypt(partition, id, plaintext)
+
     const cKey = await this.shash.getHash(salt, partition, id)
 
     validParams(plaintext)
 
-    return await this.encrypter.encrypt(plaintext, cKey)
+    const encrypted = await this.encrypter.encrypt(plaintext, cKey)
+    if (this.v2 && isV2(encrypted))
+      throw new Error('The encrypter returned a value that would be read as v2')
+
+    return encrypted
   }
 
   /**
@@ -88,9 +108,19 @@ export class SEncrypt {
    * Throws when there is no stored salt; decrypting never creates one.
    */
   decrypt = async (salt: string, partition: string, id: string, ciphertext: string): Promise<string> => {
+    if (this.v2 && isV2(ciphertext)) {
+      const plaintext = await this.v2.decrypt(partition, id, ciphertext)
+      if (plaintext === undefined)
+        throw saltNotFound(partition, id)
+      return plaintext
+    }
+
+    if (this.v2?.readV1 === false)
+      throw new Error('Not a v2 ciphertext, and `readV1` is false')
+
     const cKey = await this.shash.getExistHash(salt, partition, id)
     if (cKey === undefined)
-      throw new Error(`Salt not found for partition ${partition} and id ${id}. If this storage never returned salts, see https://github.com/NamesMT/shash#recover-data-made-without-a-stored-salt`)
+      throw saltNotFound(partition, id)
 
     validParams(ciphertext)
 
@@ -133,14 +163,19 @@ export class SEncrypt {
     running.add(returnedByOthers)
 
     try {
-      const ciphertext = await this.storage.getCiphertext(partition, id)
+      let ciphertext = await this.storage.getCiphertext(partition, id)
       if (!ciphertext)
         throw new Error(`Ciphertext not found for partition ${partition} and id ${id}`)
 
       const plaintext = await this.decrypt(salt, partition, id, ciphertext)
 
-      if (!await this.clearStored(partition, id, ciphertext, returnedByOthers))
-        throw new Error(`Ciphertext not found for partition ${partition} and id ${id}: it was already read or replaced`)
+      while (!await this.clearStored(partition, id, ciphertext, returnedByOthers)) {
+        // After `rotate`, the new ciphertext holds the same secret. Any other new secret must stay.
+        const latest: string | undefined = this.v2 && await this.storage.getCiphertext(partition, id)
+        if (!latest || latest === ciphertext || await this.decrypt(salt, partition, id, latest) !== plaintext)
+          throw new Error(`Ciphertext not found for partition ${partition} and id ${id}: it was already read or replaced`)
+        ciphertext = latest
+      }
 
       for (const other of running)
         other.add(ciphertext)
@@ -151,6 +186,39 @@ export class SEncrypt {
       running.delete(returnedByOthers)
       if (running.size === 0 && calls.get(key) === running)
         calls.delete(key)
+    }
+  }
+
+  /**
+   * Encrypts the stored value again, as v2 with the `current` key. `salt` is only used if the value is still v1.
+   * 
+   * Returns `true` if this call replaced the value, and `false` if there was nothing to do:
+   * it already used the current key, or there is no ciphertext.
+   * 
+   * Needs the v2 options and a storage with `replaceCiphertextIfEqual`.
+   */
+  rotate = async (salt: string, partition: string, id: string): Promise<boolean> => {
+    if (this.v2?.write !== 'v2')
+      throw new Error('rotate needs the v2 options with `write: \'v2\'`')
+    if (typeof this.storage.replaceCiphertextIfEqual !== 'function')
+      throw new Error('rotate needs a storage with `replaceCiphertextIfEqual`')
+
+    let previous: string | undefined
+    while (true) {
+      const ciphertext = await this.storage.getCiphertext(partition, id)
+      if (!ciphertext || this.v2.isCurrent(ciphertext))
+        return false
+      if (ciphertext === previous)
+        throw new Error('replaceCiphertextIfEqual returned false, but the stored ciphertext did not change')
+
+      const replacement = await this.v2.encrypt(partition, id, await this.decrypt(salt, partition, id, ciphertext))
+      const replaced: unknown = await this.storage.replaceCiphertextIfEqual(partition, id, ciphertext, replacement)
+      if (typeof replaced !== 'boolean')
+        throw new Error('replaceCiphertextIfEqual must return a boolean')
+      if (replaced)
+        return true
+
+      previous = ciphertext
     }
   }
 
@@ -179,4 +247,8 @@ export class SEncrypt {
 
     return !returnedByOthers.has(ciphertext)
   }
+}
+
+function saltNotFound(partition: string, id: string) {
+  return new Error(`Salt not found for partition ${partition} and id ${id}. If this storage never returned salts, see https://github.com/NamesMT/shash#recover-data-made-without-a-stored-salt`)
 }

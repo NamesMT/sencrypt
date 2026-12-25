@@ -1,0 +1,22 @@
+[
+  {
+    "keyName": "k1",
+    "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "salt": "6f1c0b9e-3c55-4d0f-9a57-0f6f0f2d7a11",
+    "partition": "tokens",
+    "id": "alice",
+    "iv": "000102030405060708090a0b",
+    "plaintext": "once",
+    "ciphertext": "sencrypt:v2:k1:AAECAwQFBgcICQoL:QC+7BWdHlKW6ou9d4la6E+YGLDw="
+  },
+  {
+    "keyName": "2026_b-2",
+    "secret": "mật khẩu ứng dụng, đủ dài 🔑",
+    "salt": "1798047419428.2097",
+    "partition": "người dùng",
+    "id": "x#y|z:1",
+    "iv": "fffefdfcfbfaf9f8f7f6f5f4",
+    "plaintext": "\ufeffünïcode 🔐\nline two",
+    "ciphertext": "sencrypt:v2:2026_b-2://79/Pv6+fj39vX0:xXoIUmwhdzOqi2OEtUesm7gnFx8OGpgGrTUgZJB7JzMXZsa+jcgriFJe"
+  }
+]
