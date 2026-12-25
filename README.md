@@ -144,7 +144,7 @@ If more than one process uses the storage, as on AWS Lambda, implement both meth
 | `setSaltIfAbsent(partition, id, value)` | Stores the salt only if there is none, then returns the stored one. Needs `@namesmt/shash` 0.3.10 or later. [Examples](https://github.com/NamesMT/shash#storage) | Two processes that encrypt for a new id at the same time can leave a ciphertext **permanently unreadable** |
 | `deleteCiphertextIfEqual(partition, id, ciphertext)` | Deletes the ciphertext only if it is unchanged, for example `UPDATE … SET ciphertext = NULL WHERE … AND ciphertext = ?`. Do not delete the row if it also holds the salt. Must return `true` if this call deleted it, otherwise `false` | `decryptStoredFlash` can return a one-time secret in two processes, or erase a newer value written at the same moment |
 
-`decryptStoredFlash` throws `Ciphertext not found` when the secret was already read. If the secret is replaced while it is being read, the replacement is kept. The call then returns the old value, or throws if the storage is atomic, because another process may have read it. If the process stops right after the delete, or the database's answer to it is lost, the secret is gone.
+`decryptStoredFlash` throws `Ciphertext not found` when the secret was already read. If the secret is replaced while it is being read, the replacement is kept. The call then returns the old value, or throws if the storage is atomic, because another process may have read it. With v2, a replacement that holds the same text counts as the same secret: it is returned and deleted. If the process stops right after the delete, or the database's answer to it is lost, the secret is gone.
 
 <details>
 <summary>DynamoDB storage</summary>
@@ -251,7 +251,7 @@ await decryptStored(appSalt, 'partition', 'id') // Reads v1 values, and v2 value
 await rotate(appSalt, 'partition', 'id') // Encrypts the stored value again with k2, if it is v1 or uses k1.
 ```
 
-- A v2 value only opens under the partition, id and key name it was made with. It still needs its stored salt.
+- A v2 value only opens under exactly the partition, id and key name it was made with, even if your database treats `Alice` and `alice` as the same id. It still needs its stored salt.
 - `appSalt`, the hasher and the encrypter are only used for v1 values. v2 always uses AES-256-GCM and HKDF-SHA-256 from Web Crypto.
 - The storage must be [`atomic`](#several-processes-or-servers). `rotate` also needs `replaceCiphertextIfEqual(partition, id, ciphertext, replacement)`: one atomic operation that returns `true` if it replaced the ciphertext, and `false` if that was gone or different.
 - **Set `readV1: false` once no v1 values are left.** Until then, old v1 values can still be moved between records, or put back in place of a v2 value.
@@ -262,11 +262,12 @@ await rotate(appSalt, 'partition', 'id') // Encrypts the stored value again with
 
 1. Back up salts and ciphertexts together.
 2. Check that each record holds the value it should, for example against your application data. `rotate` binds a value to the record it is in now, even if someone moved it there earlier.
-3. Deploy the options with `write: 'v1'` to every process. They can now read v2, but still write v1.
-4. Change to `write: 'v2'`, the default. From here on, **do not go back to a version or configuration without these options**: it cannot read v2 values. To stop writing v2, use `write: 'v1'`.
-5. Call `rotate` for every stored record. It is safe while the app runs, and to repeat. It returns `false` if there was nothing to do, or no ciphertext. Keep the salts.
-6. For ciphertexts you keep elsewhere, call `decrypt`, then `encrypt`, and replace the old value only if it has not changed.
-7. When every value starts with `sencrypt:v2:`, set `readV1: false`.
+3. Check that your app always uses the same partition and id strings for a record. v1 ignores a different spelling of the id if your database does; after `rotate`, only the exact strings passed to it work. v2 also refuses ids that are not strings, such as numbers, and text that is not well-formed Unicode.
+4. Deploy the options with `write: 'v1'` to every process. They can now read v2, but still write v1.
+5. Change to `write: 'v2'`, the default. From here on, **do not go back to a version or configuration without these options**: it cannot read v2 values. To stop writing v2, use `write: 'v1'`.
+6. Call `rotate` for every stored record. It is safe while the app runs, and to repeat. It returns `false` if there was nothing to do, or no ciphertext. Keep the salts.
+7. For ciphertexts you keep elsewhere, call `decrypt`, then `encrypt`, and replace the old value only if it has not changed.
+8. When every value starts with `sencrypt:v2:`, set `readV1: false`.
 
 If you use your own encrypter: with the options set, a v1 value that starts with `sencrypt:v2:` is taken for v2 and cannot be read. Values from `@namesmt/aes-gcm` never do.
 
@@ -291,7 +292,7 @@ Never give an existing name another secret. If the old secret leaked, rotating d
 
 | part | value |
 | --- | --- |
-| key | HKDF-SHA-256 of the secret, with the stored salt as salt and `fields('sencrypt:v2:key', partition, id)` as info, 32 bytes |
+| key | HKDF-SHA-256 of the secret, with the stored salt as salt (both as UTF-8 text, not decoded from hex or base64) and `fields('sencrypt:v2:key', partition, id)` as info, 32 bytes |
 | additional data | `fields('sencrypt:v2', key name, partition, id)` |
 
 `fields` joins its values, each as UTF-8 after its byte length (32-bit big-endian). Text that is not well-formed Unicode is refused.
