@@ -45,6 +45,7 @@ pnpm run dev             # alias of `pnpm run watch`
 - `test/compat.test.ts` decrypts ciphertexts made by published versions (`test/fixtures/`). Never regenerate or
   edit the fixtures: a failure means users' stored data would become unreadable.
 - `test/v2.test.ts` — the v2 format, against `test/fixtures/v2-vectors.json` (never regenerate).
+- `test/base64.test.ts` — the base64 of v2, also as on runtimes without the native methods or `Buffer`.
 - `test/index.test.ts` and `test/safety.test.ts` + `test/utils/{storage,encrypter}` — the suite and its in-repo fakes; imports
   use the `#src/*` alias with a `.js` suffix (`#src/index.js`).
 - `playground/` — private Vite workspace. Run `pnpm --filter playground dev` to inspect the live TypeScript exports without building dist.

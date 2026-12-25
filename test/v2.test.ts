@@ -91,23 +91,6 @@ describe('v2 format', () => {
     }
   })
 
-  it('works without native base64', async () => {
-    const original = Uint8Array.prototype.toBase64
-    Object.assign(Uint8Array.prototype, { toBase64: undefined })
-    vi.resetModules()
-    try {
-      const { SEncrypt: Fresh } = await import('#src/index.js')
-      const storage = new AtomicStorage()
-      const value = await new Fresh(storage, sha256, new AesGcmEncrypter(), onlyK1).encrypt('', 'p', 'id', 'x'.repeat(30_000))
-      await expect(make(storage, onlyK1).decrypt('', 'p', 'id', value)).resolves.toBe('x'.repeat(30_000))
-    }
-    finally {
-      if (original)
-        Object.assign(Uint8Array.prototype, { toBase64: original })
-      vi.resetModules()
-    }
-  })
-
   it('rejects a change to any part of the value', async () => {
     const storage = new AtomicStorage()
     const { encrypt, decrypt } = make(storage, { current: 'k1', keys: { k1, k2: k1 } })
