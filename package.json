@@ -1,7 +1,7 @@
 {
   "name": "@namesmt/sencrypt",
   "type": "module",
-  "version": "0.1.11",
+  "version": "0.2.0",
   "packageManager": "pnpm@12.30.1",
   "description": "Stateful encryption layer built on top of @namesmt/shash",
   "author": "NamesMT <dangquoctrung123@gmail.com>",

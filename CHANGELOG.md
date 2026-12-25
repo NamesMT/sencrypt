@@ -1,6 +1,27 @@
 # Changelog
 
 
+## v0.2.0
+
+[compare changes](https://github.com/NamesMT/sencrypt/compare/v0.1.11...v0.2.0)
+
+### 🚀 Enhancements
+
+- Add an opt-in v2 format bound to its record, with key rotation ([40d58c5](https://github.com/NamesMT/sencrypt/commit/40d58c5))
+
+### 🔥 Performance
+
+- Use native base64 decoding and Buffer encoding for v2 values ([5d512fe](https://github.com/NamesMT/sencrypt/commit/5d512fe))
+
+### 📖 Documentation
+
+- State that v2 needs the exact partition and id strings ([3c84c8a](https://github.com/NamesMT/sencrypt/commit/3c84c8a))
+- Mark the v2 format as experimental ([81a9bee](https://github.com/NamesMT/sencrypt/commit/81a9bee))
+
+### ❤️ Contributors
+
+- NamesMT ([@NamesMT](https://github.com/NamesMT))
+
 ## v0.1.11
 
 [compare changes](https://github.com/NamesMT/sencrypt/compare/v0.1.10...v0.1.11)
