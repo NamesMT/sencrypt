@@ -238,6 +238,9 @@ export class DynamoStorage implements SEncryptStorageInterface {
 
 ### Records and key rotation (v2)
 
+> [!WARNING]
+> **Experimental.** No cryptography expert has reviewed this format yet. If it turns out to need a change, that will be a new version of the format, and you may have to encrypt your v2 values again. Without the options below, nothing changes for you.
+
 By default, someone who can write to your database can move a salt and its ciphertext to another record, where it still decrypts. The app secret also cannot be changed. The opt-in v2 format solves both:
 
 ```ts

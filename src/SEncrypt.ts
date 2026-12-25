@@ -59,7 +59,7 @@ const flashes = new WeakMap<object, Map<string, Set<Set<string>>>>()
  * @param storage - The storage interface, implementing SEncryptStorageInterface.
  * @param hasher - The hashing algorithm, which should return a string.
  * @param encrypter - The encryption algorithm, which should return a string.
- * @param v2 - Turns on the v2 format, which binds each value to its partition and id. It uses its own
+ * @param v2 - Experimental. Turns on the v2 format, which binds each value to its partition and id. It uses its own
  * algorithms and secrets; the hasher, the encrypter and the `salt` arguments are then only used for v1 values.
  */
 export class SEncrypt {
